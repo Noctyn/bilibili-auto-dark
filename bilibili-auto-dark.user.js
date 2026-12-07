@@ -2,7 +2,7 @@
 // @name         B站夜间模式 · 跟随系统
 // @name:en      Bilibili Auto Dark Mode (Follow System)
 // @namespace    https://github.com/Noctyn/bilibili-auto-dark
-// @version      1.3.0
+// @version      1.3.1
 // @description  跟随系统深浅色自动切换 B 站官方深色模式；开关集成在 B 站头像菜单的主题子菜单里，零闪烁、尊重手动切换、跨标签同步
 // @author       Noctyn
 // @license      MIT
@@ -10,6 +10,7 @@
 // @supportURL   https://github.com/Noctyn/bilibili-auto-dark/issues
 // @updateURL    https://raw.githubusercontent.com/Noctyn/bilibili-auto-dark/main/bilibili-auto-dark.user.js
 // @downloadURL  https://raw.githubusercontent.com/Noctyn/bilibili-auto-dark/main/bilibili-auto-dark.user.js
+// @icon         data:image/png;base64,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
 // @match        *://*.bilibili.com/*
 // @match        *://bilibili.com/*
 // @exclude      *://api.bilibili.com/*
@@ -866,6 +867,8 @@
 #bad-panel::-webkit-scrollbar { width: 6px; }
 #bad-panel::-webkit-scrollbar-thumb { background: #46494d; border-radius: 3px; }
 #bad-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+#bad-brand { display: flex; align-items: center; gap: 8px; }
+#bad-logo { width: 24px; height: 24px; flex: none; display: block; }
 #bad-title { font-size: 14px; font-weight: 600; color: #e3e5e7; margin: 0; }
 #bad-sub { font-size: 11px; color: #9499a0; margin-top: 2px; }
 #bad-close { background: transparent; border: 0; color: #9499a0; font-size: 20px; line-height: 1;
@@ -924,7 +927,24 @@ html[data-dark-theme="dark"] [data-bili-auto-dark-follow]:hover { background-col
     root.innerHTML = `
       <section id="bad-panel" hidden>
         <div id="bad-head">
-          <div><div id="bad-title">夜间模式 · 跟随系统</div><div id="bad-sub">B 站官方深色模式</div></div>
+          <div id="bad-brand">
+            <svg id="bad-logo" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="bad-logo-bg" x1="24" y1="16" x2="232" y2="240" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#24262b"/><stop offset="100%" stop-color="#141518"/></linearGradient>
+                <linearGradient id="bad-logo-moon" x1="88" y1="112" x2="144" y2="170" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#4fd3ff"/><stop offset="100%" stop-color="#00aeec"/></linearGradient>
+                <clipPath id="bad-logo-clip"><rect x="51" y="87" width="154" height="108" rx="21"/></clipPath>
+                <mask id="bad-logo-mask"><rect x="0" y="0" width="256" height="256" fill="#000"/><circle cx="116" cy="141" r="32" fill="#fff"/><circle cx="132" cy="130" r="27" fill="#000"/></mask>
+              </defs>
+              <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bad-logo-bg)" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+              <path d="M86 50 L106 78 M170 50 L150 78" stroke="#fb7299" stroke-width="14" stroke-linecap="round"/>
+              <g clip-path="url(#bad-logo-clip)"><rect x="51" y="87" width="154" height="108" fill="#17181a"/><polygon points="51,87 152,87 96,195 51,195" fill="rgba(255,255,255,0.05)"/></g>
+              <rect x="44" y="80" width="168" height="122" rx="28" stroke="#fb7299" stroke-width="14"/>
+              <rect x="80" y="105" width="76" height="76" fill="url(#bad-logo-moon)" mask="url(#bad-logo-mask)"/>
+              <path d="M156 107 C157.5 116 161 119.5 170 121 C161 122.5 157.5 126 156 135 C154.5 126 151 122.5 142 121 C151 119.5 154.5 116 156 107 Z" fill="#ffffff"/>
+              <circle cx="166" cy="147" r="5" fill="#fb7299"/>
+            </svg>
+            <div><div id="bad-title">夜间模式 · 跟随系统</div><div id="bad-sub">B 站官方深色模式</div></div>
+          </div>
           <button id="bad-close" type="button" title="关闭">×</button>
         </div>
         <div class="bad-status">

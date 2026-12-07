@@ -1,6 +1,9 @@
-# B站夜间模式 · 跟随系统
-
-跟随操作系统 / 浏览器深浅色偏好（`prefers-color-scheme`）自动切换 B 站官方深色模式的油猴脚本。
+<div align="center">
+  <img src="./assets/icon.svg" alt="B站夜间模式 · 跟随系统 Logo" width="96" height="96">
+  <h1>B站夜间模式 · 跟随系统</h1>
+  <p>跟随操作系统 / 浏览器深浅色偏好（<code>prefers-color-scheme</code>）自动切换 B 站官方深色模式的油猴脚本。</p>
+  <p><a href="https://raw.githubusercontent.com/Noctyn/bilibili-auto-dark/main/bilibili-auto-dark.user.js"><strong>一键安装脚本</strong></a></p>
+</div>
 
 ## 核心特性
 
