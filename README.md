@@ -13,6 +13,19 @@
 - **手动接管策略**：识别用户的手动切换行为，可配置临时接管规则（如：系统主题下次变化时恢复、定时恢复或永久保持手动）。
 - **跨标签页通信**：依赖 `GM_addValueChangeListener` 与 `storage` 事件，在多个 B 站标签页间自动同步主题状态与脚本配置。
 
+## 效果预览
+
+<table>
+  <tr>
+    <th align="center">原生「主题」菜单集成</th>
+    <th align="center">高级设置面板</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="./assets/preview-menu.png" alt="B 站原生主题菜单集成「跟随系统」开关" width="380"></td>
+    <td align="center"><img src="./assets/preview-panel.png" alt="夜间模式高级设置面板" width="320"></td>
+  </tr>
+</table>
+
 ## 安装指南
 
 1. 安装用户脚本管理器（推荐使用 Tampermonkey、Violentmonkey 或 ScriptCat）。
