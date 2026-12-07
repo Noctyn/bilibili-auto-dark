@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>B 站延迟 CSR 主题注入模拟页（动态/空间页）</title>
+<!-- 复刻 t.bilibili.com / space.bilibili.com：初始 HTML 没有 #__css-map__，
+     body / #app::before 依赖 CSS 变量（--graph_bg_regular / --bg1） -->
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { background-color: var(--graph_bg_regular, #ffffff); color: #18191c; }
+  #app { position: relative; min-height: 100vh; padding: 24px; font: 16px/1.6 "Microsoft YaHei", sans-serif; }
+  #app::before {
+    position: absolute;
+    content: "";
+    left: 0; right: 0; top: 0; bottom: 0;
+    background-color: var(--bg1, #ffffff);
+    z-index: -10;
+  }
+</style>
+</head>
+<body>
+  <div id="app">
+    <h1>模拟 B 站 CSR 页面（动态 / 个人空间）</h1>
+    <p>用于检验 650ms 后才注入 #__css-map__ 且 dark.css 延迟 600ms 到达时（总计 1250ms），是否出现白色绘制帧。</p>
+  </div>
+  <script>
+    // 模拟 B 站前端 JS 在首屏之后才动态插入 #__css-map__
+    setTimeout(function () {
+      var l = document.createElement('link');
+      l.id = '__css-map__';
+      l.rel = 'stylesheet';
+      l.href = '/slow/dark.css';
+      document.head.appendChild(l);
+    }, 650);
+  </script>
+</body>
+</html>

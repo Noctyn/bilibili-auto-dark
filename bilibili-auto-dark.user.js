@@ -2,7 +2,7 @@
 // @name         B站夜间模式 · 跟随系统
 // @name:en      Bilibili Auto Dark Mode (Follow System)
 // @namespace    https://github.com/Noctyn/bilibili-auto-dark
-// @version      1.3.1
+// @version      1.3.2
 // @description  跟随系统深浅色自动切换 B 站官方深色模式；开关集成在 B 站头像菜单的主题子菜单里，零闪烁、尊重手动切换、跨标签同步
 // @author       Noctyn
 // @license      MIT
@@ -201,11 +201,13 @@
   let earlyWatcher = null;
   let earlyTheme = null;
   let earlyKey = '';
+  let earlyStyleInjected = false;
   let menuRow = null;         // 注入到 B 站原生主题菜单里的「跟随系统」行
   let menuObserver = null;
   const pendingMenuRoots = new Set();
   let cookieTimer = null;
   let tickTimer = null;
+  let readyPollTimer = null;
 
   /* ==================== 唯一的策略：跟随系统 ==================== */
 
@@ -264,6 +266,46 @@
         startObservers();
       }, 0);
     } catch (_) {}
+  }
+
+  const EARLY_CSS = `
+html[${EARLY_MARK}="1"].dark {
+  --bg1: #17181a; --bg2: #101011; --bg3: #0a0b0c;
+  --bg1_float: #242628; --bg2_float: #242628;
+  --graph_bg_regular: #232527; --graph_bg_thin: #1e2022; --graph_bg_thick: #2f3134; --graph_bg_bright: #17181a;
+  --Wh0: #17181a; --text1: #e3e5e7; --text2: #9499a0; --text3: #757a81;
+  --line_light: #232527; --line_regular: #2f3134;
+  background-color: #17181a !important; color: #e3e5e7 !important; color-scheme: dark !important;
+}
+html[${EARLY_MARK}="1"].dark body,
+html[${EARLY_MARK}="1"].dark #app,
+html[${EARLY_MARK}="1"].dark #app::before {
+  background-color: #17181a !important; color-scheme: dark !important;
+}
+html[${EARLY_MARK}="1"].dark body,
+html[${EARLY_MARK}="1"].dark #app {
+  color: #e3e5e7 !important;
+}
+html[${EARLY_MARK}="1"]:not(.dark),
+html[${EARLY_MARK}="1"]:not(.dark) body,
+html[${EARLY_MARK}="1"]:not(.dark) #app,
+html[${EARLY_MARK}="1"]:not(.dark) #app::before {
+  background-color: #ffffff !important; color-scheme: light !important;
+}
+html[${EARLY_MARK}="1"]:not(.dark),
+html[${EARLY_MARK}="1"]:not(.dark) body,
+html[${EARLY_MARK}="1"]:not(.dark) #app {
+  color: #18191c !important;
+}
+html.${CLASS_READY}.dark {
+  background-color: var(--graph_bg_regular, #17181a);
+}
+`;
+
+  function ensureEarlyStyle() {
+    if (earlyStyleInjected) return;
+    earlyStyleInjected = true;
+    gm.style(EARLY_CSS);
   }
 
   function registerEarlyNode(el) {
@@ -336,10 +378,12 @@
     }
     if (!ready && cfg.enabled && cfg.antiFlicker) {
       earlyTheme = theme;
+      ensureEarlyStyle();
       registerEarlyNode(h);
       applyEarlyOverlay(theme);
       ensureEarlyWatcher();
     } else {
+      if (cfg.enabled) ensureEarlyStyle();
       clearEarlyOverlay();
       h.style.setProperty('color-scheme', dark ? 'dark' : 'light');
     }
@@ -353,14 +397,53 @@
     return 'light';
   }
 
+  function syncCssMapFilter(theme) {
+    try {
+      const f = document.getElementById('__css-map-filter__');
+      if (!f) return;
+      const txt = (f.textContent || '').trim();
+      if (!txt) return;
+      if (theme === 'light') {
+        if (!txt.startsWith('/*')) f.textContent = '/*' + txt + '*/';
+      } else {
+        f.textContent = txt.replace(/^[/*]+|[*/]+$/g, '');
+      }
+    } catch (_) {}
+  }
+
+  function watchCssMapLoad(link) {
+    if (ready) return;
+    const onDone = () => {
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(finishReady);
+      else finishReady();
+    };
+    try {
+      link.addEventListener('load', onDone, { once: true });
+      link.addEventListener('error', onDone, { once: true });
+    } catch (_) {}
+    scheduleReady(3500);
+  }
+
   function swapCssMap(theme) {
     cssMapTarget = theme;
+    syncCssMapFilter(theme);
     let link = null;
     try { link = document.getElementById('__css-map__'); } catch (_) {}
     if (!link) { ensureCssMapWatcher(); return; }
     const href = link.getAttribute('href') || '';
-    const next = href.replace(/(light|dark)(?=\.css(?:[?#]|$))/, theme);
-    if (!/\.css/.test(href) || next === href) return;
+    const next = href.replace(/(light|dark)(?=(?:_all)?\.css(?:[?#]|$))/, theme);
+    if (!/\.css/.test(href)) return;
+    if (next === href) {
+      if (!ready) {
+        if (link.sheet) {
+          if (typeof requestAnimationFrame === 'function') requestAnimationFrame(finishReady);
+          else finishReady();
+        } else {
+          watchCssMapLoad(link);
+        }
+      }
+      return;
+    }
     // 先预热新样式表，再替换 href，把样式空窗压到最小
     try {
       const pre = document.createElement('link');
@@ -370,17 +453,7 @@
       pre.onload = pre.onerror = () => { try { pre.remove(); } catch (_) {} };
       (document.head || document.documentElement).appendChild(pre);
     } catch (_) {}
-    if (!ready) {
-      const onDone = () => {
-        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(finishReady);
-        else finishReady();
-      };
-      try {
-        link.addEventListener('load', onDone, { once: true });
-        link.addEventListener('error', onDone, { once: true });
-      } catch (_) {}
-      scheduleReady();
-    }
+    if (!ready) watchCssMapLoad(link);
     link.setAttribute('href', next);
   }
 
@@ -402,16 +475,35 @@
     if (cssMapWatcher) { try { cssMapWatcher.disconnect(); } catch (_) {} cssMapWatcher = null; }
   }
 
-  function scheduleReady() {
+  function isOfficialThemeApplied() {
+    try {
+      const link = document.getElementById('__css-map__');
+      if (link) {
+        const href = link.getAttribute('href') || '';
+        const target = activeTheme();
+        const matched = href.includes('/' + target + '.css') || href.includes('/' + target + '_all.css');
+        if (matched && link.sheet) return true;
+      }
+      if (htmlEl && typeof getComputedStyle === 'function') {
+        const ga0 = getComputedStyle(htmlEl).getPropertyValue('--Ga0').trim();
+        if (ga0) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function scheduleReady(ms) {
     if (ready) return;
     clearTimeout(scheduleReady._t);
-    scheduleReady._t = setTimeout(finishReady, 900);
+    scheduleReady._t = setTimeout(finishReady, typeof ms === 'number' ? ms : 1800);
   }
 
   function finishReady() {
     if (ready) return;
     ready = true;
     clearTimeout(scheduleReady._t);
+    clearInterval(readyPollTimer);
+    readyPollTimer = null;
     stopCssMapWatcher();
     stopEarlyWatcher();
     clearEarlyOverlay();                                  // 交还给 B 站官方主题样式
@@ -433,6 +525,16 @@
     } catch (_) {}
   }
 
+  function notifyBiliTheme(theme) {
+    try {
+      if (typeof CustomEvent === 'function') {
+        document.dispatchEvent(new CustomEvent('biliThemeChange', {
+          detail: { theme: theme }, bubbles: true, cancelable: true
+        }));
+      }
+    } catch (_) {}
+  }
+
   /** 对齐所有主题开关；总开关关闭时脚本完全待机 */
   function applyTheme(theme, opt) {
     if (!cfg.enabled) return;
@@ -447,6 +549,7 @@
     try { localStorage.setItem(COOKIE_THEME, theme); } catch (_) {}
     whenHtml(h => applyDomTheme(h, theme));
     swapCssMap(theme);
+    notifyBiliTheme(theme);
 
     state.theme = theme;
     state.reason = reason;
@@ -570,6 +673,7 @@
       try { localStorage.setItem(COOKIE_THEME, t); } catch (_) {}
       restoreDom(t);
       swapCssMap(t);
+      notifyBiliTheme(t);
       refreshPanel();
       log('synced from other tab:', t);
     });
@@ -630,8 +734,25 @@
       afterReadyDone = true;
       initPanel();
       startMenuIntegration();
-      setTimeout(finishReady, 900);           // 无论 CSS map 是否出现，都要交还样式控制权
       tick();
+      if (!ready) {
+        if (isOfficialThemeApplied()) {
+          if (typeof requestAnimationFrame === 'function') requestAnimationFrame(finishReady);
+          else finishReady();
+        } else {
+          readyPollTimer = setInterval(() => {
+            if (ready) { clearInterval(readyPollTimer); readyPollTimer = null; return; }
+            if (!isOfficialThemeApplied()) return;
+            clearInterval(readyPollTimer);
+            readyPollTimer = null;
+            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(finishReady);
+            else finishReady();
+          }, 120);
+          let hasCssMap = false;
+          try { hasCssMap = !!document.getElementById('__css-map__'); } catch (_) {}
+          scheduleReady(hasCssMap ? 3500 : 1800);
+        }
+      }
     };
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', afterReady, { once: true });
@@ -644,6 +765,8 @@
     const cleanup = () => {
       clearInterval(cookieTimer);
       clearInterval(tickTimer);
+      clearInterval(readyPollTimer);
+      readyPollTimer = null;
       clearTimeout(scheduleReady._t);
       clearTimeout(startMenuIntegration._t);
       clearTimeout(toast._t);

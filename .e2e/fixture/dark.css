@@ -1,2 +1,3 @@
+:root { --bg1: #17181a; --graph_bg_regular: #17181a; --Ga0: #101011; }
 body { background-color: #17181a; color: #e3e5e7; }
 #app { background-color: #17181a; min-height: 100vh; }

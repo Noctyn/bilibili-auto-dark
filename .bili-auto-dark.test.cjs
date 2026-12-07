@@ -12,6 +12,7 @@ function makeEl(tag) {
   const classes = new Set();
   const attrs = {};
   const props = {};
+  const elListeners = {};
   const el = {
     tagName: tag || 'div', children: [], hidden: false, value: '', checked: false, innerHTML: '', textContent: '',
     classList: {
@@ -25,7 +26,10 @@ function makeEl(tag) {
     },
     setAttribute: (k, v) => { attrs[k] = String(v); }, getAttribute: k => (k in attrs ? attrs[k] : null),
     removeAttribute: k => { delete attrs[k]; }, appendChild: c => { el.children.push(c); return c; },
-    remove: () => {}, addEventListener: () => {}, _attrs: attrs
+    remove: () => {},
+    addEventListener: (t, fn) => { (elListeners[t] = elListeners[t] || []).push(fn); },
+    _listeners: elListeners,
+    _attrs: attrs
   };
   return el;
 }
@@ -51,13 +55,15 @@ function run(opts) {
   const body = makeEl('body');
   const head = makeEl('head');
   const cssMap = opts.cssMap === false ? null : makeEl('link');
-  if (cssMap) cssMap.setAttribute('href', 'https://s1.hdslb.com/bfs/seed/jinkela/short/bili-theme/light.css');
+  if (cssMap) cssMap.setAttribute('href', opts.cssMapHref || 'https://s1.hdslb.com/bfs/seed/jinkela/short/bili-theme/light.css');
   const badEls = new Map();
+  const dispatchedEvents = [];
 
   const document = {
     documentElement: html, body: body, head: head, readyState: 'loading', hidden: false,
     listeners: {},
     addEventListener: (t, fn) => { (document.listeners[t] = document.listeners[t] || []).push(fn); },
+    dispatchEvent: ev => { dispatchedEvents.push(ev); return true; },
     getElementById: id => {
       if (id === '__css-map__') return cssMap;
       if (typeof id === 'string' && id.startsWith('bad-')) {
@@ -80,6 +86,7 @@ function run(opts) {
   const sandbox = {
     document, console,
     Date: FakeDate,
+    CustomEvent: class { constructor(type, init) { this.type = type; Object.assign(this, init); } },
     MutationObserver: class {
       constructor(fn) { this.fn = fn; this.observed = false; observers.push(this); }
       observe() { this.observed = true; }
@@ -113,7 +120,7 @@ function run(opts) {
   timers.filter(t => t.ms === 0).forEach(t => t.fn());
 
   return {
-    api: sandbox.__BiliAutoDark, jar, html, cssMap, head, gmCalls, sandbox, timers, observers,
+    api: sandbox.__BiliAutoDark, jar, html, cssMap, head, gmCalls, sandbox, timers, observers, dispatchedEvents,
     setSystemDark: dark => { systemDark = !!dark; },
     fireReady: () => {
       (document.listeners.DOMContentLoaded || []).slice().forEach(fn => fn());
@@ -340,6 +347,37 @@ test('就绪前停用总开关立即清除首屏覆盖层', () => {
   r.api.setEnabled(false);
   assert.equal(r.html.getAttribute('data-bili-auto-dark-early'), null);
   assert.equal(r.html.style.getPropertyValue('background-color'), '');
+});
+
+test('boot 阶段注入 EARLY_CSS 覆盖 #app::before 与核心深色 CSS 变量', () => {
+  const r = run({ systemDark: true });
+  const earlyCss = r.gmCalls.style.find(s => s.includes('#app::before'));
+  assert.ok(earlyCss, '应通过 GM_addStyle 注入 EARLY_CSS');
+  assert.ok(earlyCss.includes('--bg1: #17181a'), '应预埋 --bg1 变量');
+  assert.ok(earlyCss.includes('--graph_bg_regular: #232527'), '应预埋 --graph_bg_regular 变量');
+});
+
+test('swapCssMap 支持 light_all/dark_all 重写并在已匹配未加载完成时监听 load', () => {
+  const rAll = run({
+    systemDark: true,
+    cssMapHref: 'https://s1.hdslb.com/bfs/seed/jinkela/short/bili-theme/light_all.css'
+  });
+  assert.ok(/\/dark_all\.css$/.test(rAll.cssMap.getAttribute('href')), rAll.cssMap.getAttribute('href'));
+
+  const rMatch = run({
+    systemDark: true,
+    cssMapHref: 'https://s1.hdslb.com/bfs/seed/jinkela/short/bili-theme/dark.css'
+  });
+  assert.ok(Array.isArray(rMatch.cssMap._listeners.load) && rMatch.cssMap._listeners.load.length >= 1, '已匹配且无 sheet 时应监听 load');
+});
+
+test('applyTheme 派发 B 站官方 biliThemeChange 事件', () => {
+  const r = run({ systemDark: false });
+  r.dispatchedEvents.length = 0;
+  r.api.apply('dark');
+  const ev = r.dispatchedEvents.find(e => e.type === 'biliThemeChange');
+  assert.ok(ev, '应派发 biliThemeChange 事件');
+  assert.equal(ev.detail.theme, 'dark');
 });
 
 console.log(results.join('\n'));

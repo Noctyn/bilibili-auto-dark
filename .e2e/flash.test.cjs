@@ -59,7 +59,15 @@ const SAMPLER = `
 
 function startServer() {
   return startFixtureServer(FIX, url => {
+    if (url === '/slow/dark.css') {
+      return {
+        file: 'dark.css',
+        delayMs: 600,
+        headers: { 'Cache-Control': 'no-store' }
+      };
+    }
     const file = url.startsWith('/inline') ? 'index-inline.html'
+      : url.startsWith('/csr') ? 'index-csr.html'
       : (url === '/' ? 'index.html' : url.replace(/^\//, ''));
     return {
       file,
@@ -92,7 +100,10 @@ async function runCase(browser, url, withScript, label, navTimeout) {
   await page.waitForTimeout(70);
   let early = null;
   try { early = await page.screenshot({ timeout: 8000 }); } catch (e) { /* 首帧截图失败不阻断采样 */ }
-  await page.waitForTimeout(3150);
+  await page.waitForTimeout(950);
+  let mid = null;
+  try { mid = await page.screenshot({ timeout: 8000 }); } catch (e) {}
+  await page.waitForTimeout(2200);
   const collected = await page.evaluate(() => ({
     fromWindow: window.__samples ? window.__samples.length : -1,
     raw: (document.documentElement && document.documentElement.getAttribute('data-flash-samples')) ||
@@ -108,13 +119,14 @@ async function runCase(browser, url, withScript, label, navTimeout) {
     (isWhiteColor(s.body) && s.bodyVisible) || (isWhiteColor(s.app) && s.appVisible));
   const firstDark = samples.find(s => isDarkColor(s.body) || isDarkColor(s.app));
   const earlyPx = early ? pixel(early, 10, 10) : null;
+  const midPx = mid ? pixel(mid, 10, 10) : null;
   const latePx = late ? pixel(late, 10, 10) : null;
   return {
     label, samples, whiteFrames,
     firstDarkAt: firstDark ? firstDark.t : null,
     firstWhiteAt: whiteFrames.length ? whiteFrames[0].t : null,
     lastWhiteAt: whiteFrames.length ? whiteFrames[whiteFrames.length - 1].t : null,
-    earlyPx, latePx
+    earlyPx, midPx, latePx
   };
 }
 
@@ -125,6 +137,7 @@ function report(r) {
     (r.whiteFrames.length ? '（首帧 ' + r.firstWhiteAt + 'ms，末帧 ' + r.lastWhiteAt + 'ms）' : ''));
   console.log('首次深色生效: ' + (r.firstDarkAt === null ? '从未' : r.firstDarkAt + 'ms'));
   console.log('首屏截图(10,10)像素: ' + JSON.stringify(r.earlyPx) +
+    '  中段(~1s)像素: ' + JSON.stringify(r.midPx) +
     '  尾帧截图(10,10)像素: ' + JSON.stringify(r.latePx));
   const keys = [0, 50, 100, 150, 200, 300, 500, 900, 1400, 1800, 2400, 2900];
   for (const t of keys) {
@@ -148,7 +161,8 @@ function report(r) {
     });
     const fixtures = [
       { path: '', name: 'A 标准页（有 #__css-map__）' },
-      { path: 'inline', name: 'B 内联浅色底（无 #__css-map__）' }
+      { path: 'inline', name: 'B 内联浅色底（无 #__css-map__）' },
+      { path: 'csr', name: 'C 延迟 CSR 注入（模拟动态/空间页）' }
     ];
     const scripted = [];
     let baselineHasWhite = false;
@@ -162,7 +176,7 @@ function report(r) {
     }
 
     const flashes = scripted.filter(r =>
-      r.whiteFrames.length > 0 || isWhitePixel(r.earlyPx) || isWhitePixel(r.latePx));
+      r.whiteFrames.length > 0 || isWhitePixel(r.earlyPx) || isWhitePixel(r.midPx) || isWhitePixel(r.latePx));
     const hasFlash = flashes.length > 0;
     console.log('\n判定: ' + (hasFlash ? '存在白屏/白色绘制帧' : '未检测到白屏闪烁'));
     console.log('依据: ' + scripted.map(r => r.label.split(' / ')[0] + ' 白色帧=' + r.whiteFrames.length +
