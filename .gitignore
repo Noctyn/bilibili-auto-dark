@@ -1,0 +1,8 @@
+.env
+.env.*
+.workbuddy/
+node_modules/
+.e2e/node_modules/
+*.log
+.DS_Store
+Thumbs.db

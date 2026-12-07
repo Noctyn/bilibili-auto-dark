@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>B 站头像菜单 · 主题子菜单模拟</title>
+<style>
+  body { margin: 0; padding: 24px; background: #17181a; color: #e3e5e7; font: 14px/1.5 "Microsoft YaHei", sans-serif; }
+  .card { width: 280px; background: #1f2022; border: 1px solid #2f3134; border-radius: 8px; padding: 12px; }
+  .theme-row { display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 6px; background: #2b2d31; }
+  .submenu { margin-top: 8px; background: #17181a; border-radius: 6px; padding: 6px; }
+  .submenu-item { padding: 8px 12px; border-radius: 6px; cursor: pointer; color: #e3e5e7; }
+  .submenu-item.selected { background: #2b2d31; }
+  .submenu-item:hover { background: rgba(255,255,255,.08); }
+  .tag { font-size: 11px; color: #9499a0; margin-left: 6px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="theme-row"><span>主题: 深色</span><span>›</span></div>
+    <div class="submenu" id="theme-submenu">
+      <div class="submenu-item selected">深色<span class="tag">内测</span></div>
+      <div class="submenu-item">浅色</div>
+    </div>
+  </div>
+  <script>
+    // 模拟 Vue 在 300ms 后重建子菜单 DOM，检验脚本不会重复注入、且能重新挂载
+    setTimeout(function () {
+      document.getElementById('theme-submenu').innerHTML =
+        '<div class="submenu-item selected">深色<span class="tag">内测</span></div><div class="submenu-item">浅色</div>';
+    }, 300);
+  </script>
+</body>
+</html>

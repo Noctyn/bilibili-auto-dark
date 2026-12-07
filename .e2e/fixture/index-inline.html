@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>B 站主题时序模拟页（内联浅色底 / 无 css map）</title>
+<style>
+  html, body { margin: 0; padding: 0; }
+  /* 模拟页面 HTML 内联写死的浅色底，且页面不提供 #__css-map__
+     （新版 B 站或内嵌样式页可能就是这种形态） */
+  body { background-color: #ffffff; color: #18191c; }
+  #app { background-color: #ffffff; min-height: 100vh; padding: 24px; font: 16px/1.6 "Microsoft YaHei", sans-serif; }
+</style>
+</head>
+<body>
+  <div id="app">
+    <h1>模拟 B 站页面（内联浅色底）</h1>
+    <p>用于检验「只压住 html 背景、body/#app 仍是白色」时会不会闪白。</p>
+  </div>
+  <script>
+    // 模拟 B 站 Vue 运行时重写根节点主题标记
+    setTimeout(function () {
+      var h = document.documentElement;
+      h.classList.remove('bili_dark');
+      h.classList.remove('dark');
+      h.removeAttribute('data-theme');
+      h.removeAttribute('data-dark-theme');
+    }, 120);
+    // 模拟前端异步加载官方深色主题 CSS（dark.css 服务端再延迟 150ms）
+    setTimeout(function () {
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = '/dark.css';
+      document.head.appendChild(l);
+    }, 200);
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "bilibili-auto-dark",
+  "private": true,
+  "version": "1.3.0",
+  "description": "B 站夜间模式 · 跟随系统自动切换油猴脚本",
+  "scripts": {
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "node .bili-auto-dark.test.cjs",
+    "test:e2e": "npm --prefix .e2e test",
+    "test:flash": "npm --prefix .e2e run test:flash",
+    "test:menu": "npm --prefix .e2e run test:menu",
+    "test:live": "npm --prefix .e2e run test:live"
+  }
+}

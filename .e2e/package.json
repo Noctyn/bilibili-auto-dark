@@ -1,0 +1,16 @@
+{
+  "name": "bili-auto-dark-flash-test",
+  "private": true,
+  "version": "1.0.0",
+  "description": "B 站夜间模式油猴脚本的白屏闪烁 E2E 验证（patchright + 本机 Chrome）",
+  "scripts": {
+    "test": "node flash.test.cjs --strict && node menu.test.cjs",
+    "test:flash": "node flash.test.cjs --strict",
+    "test:menu": "node menu.test.cjs",
+    "test:live": "node flash.test.cjs --strict --live"
+  },
+  "dependencies": {
+    "patchright": "1.64.3",
+    "pngjs": "7.0.0"
+  }
+}

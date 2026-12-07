@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>B 站主题时序模拟页</title>
+<!-- 模拟：服务端按请求时的旧 Cookie 下发了 light.css，脚本只能事后把 href 换成 dark.css -->
+<link id="__css-map__" rel="stylesheet" href="/light.css">
+<style>
+  html, body { margin: 0; padding: 0; }
+  #app { padding: 24px; font: 16px/1.6 "Microsoft YaHei", sans-serif; }
+</style>
+</head>
+<body>
+  <div id="app">
+    <h1>模拟 B 站页面</h1>
+    <p>用于检验 document-start 阶段到主题 CSS 生效之间，是否出现白色绘制帧。</p>
+  </div>
+  <script>
+    // 模拟 B 站 Vue 运行时重写根节点主题标记（会把脚本刚加上的 class 抹掉）
+    setTimeout(function () {
+      var h = document.documentElement;
+      h.classList.remove('bili_dark');
+      h.classList.remove('dark');
+      h.removeAttribute('data-theme');
+      h.removeAttribute('data-dark-theme');
+    }, 120);
+  </script>
+</body>
+</html>
