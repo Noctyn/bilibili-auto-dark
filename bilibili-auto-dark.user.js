@@ -4,6 +4,7 @@
 // @namespace    https://github.com/Noctyn/bilibili-auto-dark
 // @version      1.3.2
 // @description  跟随系统深浅色自动切换 B 站官方深色模式；开关集成在 B 站头像菜单的主题子菜单里，零闪烁、尊重手动切换、跨标签同步
+// @description:en Automatically switches Bilibili's official dark mode to follow system theme; integrated into Bilibili's avatar theme submenu with zero flicker, respecting manual overrides and cross-tab sync.
 // @author       Noctyn
 // @license      MIT
 // @homepageURL  https://github.com/Noctyn/bilibili-auto-dark
