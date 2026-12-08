@@ -33,6 +33,17 @@
 2. 点击 [**一键安装脚本**](https://raw.githubusercontent.com/Noctyn/bilibili-auto-dark/main/bilibili-auto-dark.user.js) 导入。
 3. 打开任意 B 站页面即可生效。
 
+## Bilibili-Evolved 组件版
+
+如果你已安装 **Bilibili-Evolved**，可直接以组件形式导入使用，无需重复安装独立脚本：
+
+- **组件仓库**：[Noctyn/Bilibili-Evolved](https://github.com/Noctyn/Bilibili-Evolved)（源码：[registry/lib/components/style/auto-dark](https://github.com/Noctyn/Bilibili-Evolved/tree/master/registry/lib/components/style/auto-dark)）
+- **组件直链导入**（Bilibili-Evolved `设置面板 → 功能库 → 链接添加` 粘贴以下链接）：
+  ```text
+  https://raw.githubusercontent.com/Noctyn/Bilibili-Evolved/master/registry/dist/components/style/auto-dark.js
+  ```
+- **集成特性**：内置提前注入插件（首屏及动态/空间页 CSR 防白屏）、功能面板快捷状态切换小组件，并自动同步 Bilibili-Evolved 自带的「深色模式（简化版）」(`integratedDarkMode`) 界面配色。
+
 ## 配置与使用
 
 脚本提供两处操作入口：
