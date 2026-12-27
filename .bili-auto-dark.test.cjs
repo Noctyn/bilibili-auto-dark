@@ -357,6 +357,15 @@ test('boot 阶段注入 EARLY_CSS 覆盖 #app::before 与核心深色 CSS 变量
   assert.ok(earlyCss.includes('--graph_bg_regular: #232527'), '应预埋 --graph_bg_regular 变量');
 });
 
+test('ready 态 html.bili-auto-dark-ready.dark 不强制设置 background-color 以免截断 body 背景传播', () => {
+  const r = run({ systemDark: true });
+  const earlyCss = r.gmCalls.style.find(s => s.includes('#app::before'));
+  const m = earlyCss.match(/html\.bili-auto-dark-ready\.dark\s*\{([^}]*)\}/);
+  assert.ok(m, '应包含 html.bili-auto-dark-ready.dark 规则');
+  assert.ok(!/background(?:-color)?\s*:/i.test(m[1]), 'ready 态不应强制覆盖 html background-color: ' + m[1]);
+  assert.ok(/color-scheme\s*:\s*dark/i.test(m[1]), 'ready 态应保留 color-scheme: dark');
+});
+
 test('swapCssMap 支持 light_all/dark_all 重写并在已匹配未加载完成时监听 load', () => {
   const rAll = run({
     systemDark: true,

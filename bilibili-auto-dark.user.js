@@ -2,7 +2,7 @@
 // @name         B站夜间模式 · 跟随系统
 // @name:en      Bilibili Auto Dark Mode (Follow System)
 // @namespace    https://github.com/Noctyn/bilibili-auto-dark
-// @version      1.3.2
+// @version      1.3.3
 // @description  跟随系统深浅色自动切换 B 站官方深色模式；开关集成在 B 站头像菜单的主题子菜单里，零闪烁、尊重手动切换、跨标签同步
 // @description:en Automatically switches Bilibili's official dark mode to follow system theme; integrated into Bilibili's avatar theme submenu with zero flicker, respecting manual overrides and cross-tab sync.
 // @author       Noctyn
@@ -299,7 +299,7 @@ html[${EARLY_MARK}="1"]:not(.dark) #app {
   color: #18191c !important;
 }
 html.${CLASS_READY}.dark {
-  background-color: var(--graph_bg_regular, #17181a);
+  color-scheme: dark;
 }
 `;
 
